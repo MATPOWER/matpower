@@ -822,7 +822,7 @@ classdef (Abstract) form_ac < mp.form
                 dI = spdiags(I, 0, n, n);
                 dh = 2 * (real(dI) * real(Ix) + imag(dI) * imag(Ix));
             else
-                I = obj.port_inj_power(x_, 1, idx);
+                I = obj.port_inj_current(x_, 1, idx);
             end
             h = conj(I) .* I - hmax;
         end
@@ -974,7 +974,7 @@ classdef (Abstract) form_ac < mp.form
             dlam = spdiags(lam, 0, nlam, nlam);
             Ix = [Iv1 Iv2 Izr Izi];
 
-            d2H = 2 * real( obj.port_inj_power_hess(x_, dIc * lam, 1, idx) + ...
+            d2H = 2 * real( obj.port_inj_current_hess(x_, dIc * lam, 1, idx) + ...
                         Ix.' * dlam * conj(Ix) );
         end
 
