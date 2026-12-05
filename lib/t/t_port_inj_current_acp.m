@@ -23,7 +23,7 @@ tc = struct( ...        %% test cases
                     @mp.nme_gizmo_acp_nln }    } ...
     );
 
-t_begin(87*length(tc), quiet);
+t_begin(91*length(tc), quiet);
 
 define_constants;
 if quiet
@@ -195,6 +195,60 @@ for c = 1:length(tc)
         numH(:, 2*Nv+Nz+k) = ([Iv1p, Iv2p, Izrp, Izip]- [Iv1, Iv2, Izr, Izi]).' * lam / dx;
     end
     t_is(full(H), numH, 5, [t 'numerical Hessian']);
+
+    t = sprintf('%s : ac.port_current_lim_fcn/hess(x_, ...) : ', tc(c).name);
+    hmax = ones(np, 1);
+    h1 = ac.port_current_lim_fcn(x0, ac, [], hmax);
+    [h2, dh0] = ac.port_current_lim_fcn(x0, ac, [], hmax);
+    t_is(h1, h2, 12, [t 'h (nargout == 1 vs 2)']);
+    h1i = ac.port_current_lim_fcn(x0, ac, idx, hmax(idx));
+    [h2i, dh0i] = ac.port_current_lim_fcn(x0, ac, idx, hmax(idx));
+    t_is(h1i, h2i, 12, [t 'h idx (nargout == 1 vs 2)']);
+    H  = ac.port_current_lim_hess(x0, lam, ac, []);
+    Hi = ac.port_current_lim_hess(x0, lam(idx), ac, idx);
+    numH  = zeros(2*nx, 2*nx);
+    numHi = zeros(2*nx, 2*nx);
+    dx_c = 1e-6;
+    for k = 1:Nv
+        v1p = v10; v1p(k) = v1p(k) + dx_c;
+        v1m = v10; v1m(k) = v1m(k) - dx_c;
+        [~, dhp]  = ac.port_current_lim_fcn([v20 .* exp(1j * v1p); z0], ac, [], hmax);
+        [~, dhm]  = ac.port_current_lim_fcn([v20 .* exp(1j * v1m); z0], ac, [], hmax);
+        [~, dhpi] = ac.port_current_lim_fcn([v20 .* exp(1j * v1p); z0], ac, idx, hmax(idx));
+        [~, dhmi] = ac.port_current_lim_fcn([v20 .* exp(1j * v1m); z0], ac, idx, hmax(idx));
+        numH(:, k)  = (dhp  - dhm ).' * lam / (2 * dx_c);
+        numHi(:, k) = (dhpi - dhmi).' * lam(idx) / (2 * dx_c);
+
+        v2p = v20; v2p(k) = v2p(k) + dx_c;
+        v2m = v20; v2m(k) = v2m(k) - dx_c;
+        [~, dhp]  = ac.port_current_lim_fcn([v2p .* exp(1j * v10); z0], ac, [], hmax);
+        [~, dhm]  = ac.port_current_lim_fcn([v2m .* exp(1j * v10); z0], ac, [], hmax);
+        [~, dhpi] = ac.port_current_lim_fcn([v2p .* exp(1j * v10); z0], ac, idx, hmax(idx));
+        [~, dhmi] = ac.port_current_lim_fcn([v2m .* exp(1j * v10); z0], ac, idx, hmax(idx));
+        numH(:, Nv+k)  = (dhp  - dhm ).' * lam / (2 * dx_c);
+        numHi(:, Nv+k) = (dhpi - dhmi).' * lam(idx) / (2 * dx_c);
+    end
+    for k = 1:Nz
+        zp = z0; zp(k) = zp(k) + dx_c;
+        zm = z0; zm(k) = zm(k) - dx_c;
+        [~, dhp]  = ac.port_current_lim_fcn([v0; zp], ac, [], hmax);
+        [~, dhm]  = ac.port_current_lim_fcn([v0; zm], ac, [], hmax);
+        [~, dhpi] = ac.port_current_lim_fcn([v0; zp], ac, idx, hmax(idx));
+        [~, dhmi] = ac.port_current_lim_fcn([v0; zm], ac, idx, hmax(idx));
+        numH(:, 2*Nv+k)  = (dhp  - dhm ).' * lam / (2 * dx_c);
+        numHi(:, 2*Nv+k) = (dhpi - dhmi).' * lam(idx) / (2 * dx_c);
+
+        zp = z0; zp(k) = zp(k) + 1j*dx_c;
+        zm = z0; zm(k) = zm(k) - 1j*dx_c;
+        [~, dhp]  = ac.port_current_lim_fcn([v0; zp], ac, [], hmax);
+        [~, dhm]  = ac.port_current_lim_fcn([v0; zm], ac, [], hmax);
+        [~, dhpi] = ac.port_current_lim_fcn([v0; zp], ac, idx, hmax(idx));
+        [~, dhmi] = ac.port_current_lim_fcn([v0; zm], ac, idx, hmax(idx));
+        numH(:, 2*Nv+Nz+k)  = (dhp  - dhm ).' * lam / (2 * dx_c);
+        numHi(:, 2*Nv+Nz+k) = (dhpi - dhmi).' * lam(idx) / (2 * dx_c);
+    end
+    t_is(full(H), numH, 5, [t 'numerical Hessian']);
+    t_is(full(Hi), numHi, 5, [t 'idx numerical Hessian']);
 
     %%-----  tests using port voltages  -----
     t = sprintf('%s : ac.port_inj_current(x_, 0) : ', tc(c).name);
