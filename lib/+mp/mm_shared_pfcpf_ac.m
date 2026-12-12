@@ -74,6 +74,11 @@ classdef (Abstract) mm_shared_pfcpf_ac < mp.mm_shared_pfcpf
             CCref = CC(ad.ref, :);
             jr = find(any(CCref, 1));   %% indices of corresponding states
 
+            %% check for slack node with no generator
+            if isempty(jr)
+               error('mp.mm_shared_pfcpf_ac: No generator at slack node. At least one generator must be connected to slack node.');
+            end
+
             %% active power injections at slack nodes
             Pref = real(Sref);
 
@@ -109,11 +114,6 @@ classdef (Abstract) mm_shared_pfcpf_ac < mp.mm_shared_pfcpf
             [i, j] = find(CCrpv);
             if size(i, 2) > 1, i = i'; j = j'; end
             ij = sortrows([i j]);       %% 1st state comes 1st for each node
-
-            %% check for slack node with no generator
-            if isempty(ij)
-                error('mp.mm_shared_pfcpf_ac: No generator at slack node. At least one generator must be connected to slack node.');
-            end
 
             [~, k1] = unique(ij(:, 1), 'first');%% index of 1st entry for each node
             % j1 = ij(k1, 2);     %% indices of states that are 1st at their node
