@@ -13,11 +13,16 @@ For change history for [MOST][3], see [most/CHANGES.md](most/CHANGES.md).
 since version 8.1
 -----------------
 
+#### 12/5/26
+  - Fix copy-paste bugs in `mp.form_ac.port_current_lim_fcn/hess`.
+    *Thanks to NatsUIJM*
+
 #### 11/26/26
   - Fix bug in MP-Core AC power flow where the allocation of reactive
     power among multiple generators at a PV node did not satisfy the
     node's reactive power balance if all of the generators at the node
     had Qmin = Qmax.
+    *Thanks to NatsUIJM*
 
 #### 11/16/26
   - Fix bug in MP-Core AC power flow with `pf.enforce_q_lims` where a
@@ -26,6 +31,7 @@ since version 8.1
     checked against the non-converged solution and the final result
     could report success. It now stops and reports failure, like the
     legacy core.
+    *Thanks to NatsUIJM*
 
 #### 8/4/26
   - Add support for redirecting console output via `mp.logger` by replacing
