@@ -629,7 +629,7 @@ classdef (Abstract) math_model_cpf < mp.math_model_pf
                         free(nx.cbs.plim.idx) = 0;
 
                         %% first node with any free injection
-                        ref = find(any(CC * spdiags(free, 0, nm.nz, nm.nz), 2));
+                        ref = find(any(CC * spdiags(free, 0, nm.nz, nm.nz), 2), 1);
                         if isempty(ref)
                             s.done = 1;
                             s.done_msg = 'All generators at Pmax';

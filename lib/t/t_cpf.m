@@ -13,7 +13,7 @@ if nargin < 1
     quiet = 0;
 end
 
-num_tests = 415;
+num_tests = 420;
 t_begin(num_tests, quiet);
 
 if have_feature('matlab', 'vnum') < 7.001
@@ -663,6 +663,20 @@ else
     t_ok(strfind(r.cpf.done_msg, 'Corrector did not converge in'), [t 'done_msg']);
     t_is(length(r.cpf.events), 0, 12, [t 'length(events) == 0']);
     end
+
+    t = 'case14 w/P lims, ref gen at Pmax, multiple candidate ref nodes : ';
+    mpopt = mpoption('out.all', 0, 'verbose', verbose, 'cpf.stop_at', 'NOSE', ...
+        'cpf.adapt_step', 1, 'cpf.enforce_p_lims', 1);
+    mpcb = loadcase('case14');
+    mpct = mpcb;
+    mpct.gen(:, PG) = mpcb.gen(:, PG) * 3;
+    mpct.bus(:, [PD QD]) = mpcb.bus(:, [PD QD]) * 3;
+    r = runcpf(mpcb, mpct, mpopt);
+    t_ok(r.success, [t 'success']);
+    t_is(r.cpf.iterations, 23, 12, [t 'iterations']);
+    t_is(r.cpf.max_lam, 0.916073, 6, [t 'max_lam']);
+    t_str_match(r.cpf.done_msg, 'All generators at Pmax', [t 'done_msg']);
+    t_is(length(r.cpf.events), 5, 12, [t 'length(events) == 5']);
 
     if have_feature('octave')
         warning(s1.state, file_in_path_warn_id);
