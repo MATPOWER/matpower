@@ -13,7 +13,7 @@ if nargin < 1
     quiet = 0;
 end
 
-t_begin(329, quiet);
+t_begin(354, quiet);
 
 if quiet
     verbose = 0;
@@ -173,6 +173,26 @@ for i = 1:length(casefile)
             t_is(r1.gen, r.gen, 6, [t 'gen']);
             t_is(r1.branch, r.branch, 6, [t 'branch']);
         end
+    end
+end
+
+% Test case with PV generator with non-zero PG
+mpc = loadcase('case33bw');
+mpc.gen = mpc.gen([1; 1], :);
+mpc.gen(2, [GEN_BUS PG QG VG]) = [18 1 0 0.98];
+mpc.gencost = mpc.gencost([1; 1], :);
+mpc.bus(mpc.bus(:, BUS_I) == 18, BUS_TYPE) = PV;
+r = runpf(mpc, mpopt);
+t_ok(r.success, 'Newton''s method, case33bw, PV gen with PG = 1 MW : success');
+for j = 1:size(method,1)
+    for vcorr = 0:1
+        mpopt1 = mpoption(mpopt,'pf.alg',method{j,1},'pf.radial.vcorr',vcorr);
+        r1 = runpf(mpc,mpopt1);
+        t = [method{j,2} ', vcorr = ' num2str(vcorr) ', case33bw, PV gen with PG = 1 MW : '];
+        t_ok(r1.success, [t 'success']);
+        t_is(r1.bus, r.bus, 6, [t 'bus']);
+        t_is(r1.gen, r.gen, 6, [t 'gen']);
+        t_is(r1.branch, r.branch, 6, [t 'branch']);
     end
 end
 
