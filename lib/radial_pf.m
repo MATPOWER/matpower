@@ -72,7 +72,7 @@ k = find(vcb(gbus));  % in-service gens at v-c buses
 Vg = ones(nb, 1);
 Vg(gbus(k)) = mpc.gen(on(k), VG);  % vector of gen set voltages
 Vg = Vg(pv);
-Pg = real(Sbus(pv))*mpc.baseMVA + mpc.bus(pv,PD);
+Pg = real(Sbus(pv)) + mpc.bus(pv,PD)/mpc.baseMVA;   % in p.u., like Sd
 % load data
 Sd = zeros(nb, 1);
 Sd(pq) = -Sbus(pq);
