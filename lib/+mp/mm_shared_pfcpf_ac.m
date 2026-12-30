@@ -73,10 +73,11 @@ classdef (Abstract) mm_shared_pfcpf_ac < mp.mm_shared_pfcpf
             %% coefficient matrix for power injection states for slack nodes
             CCref = CC(ad.ref, :);
             jr = find(any(CCref, 1));   %% indices of corresponding states
+            ir = find(~any(CCref, 2));  %% slack nodes with no injection states
 
             %% check for slack node with no generator
-            if isempty(jr)
-               error('mp.mm_shared_pfcpf_ac: No generator at slack node. At least one generator must be connected to slack node.');
+            if ~isempty(ir)
+               error('mp.mm_shared_pfcpf_ac: No generator at slack node(s) %s. At least one generator must be connected to each slack node.', mat2str(ad.ref(ir)'));
             end
 
             %% active power injections at slack nodes

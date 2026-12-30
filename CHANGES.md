@@ -13,16 +13,21 @@ For change history for [MOST][3], see [most/CHANGES.md](most/CHANGES.md).
 since version 8.1
 -----------------
 
+#### 12/29/26
+  - Fix [bug #292][43] with proper error message for slack bus
+    with no active generator.
+    *Thanks to holterseba.*
+
 #### 12/5/26
   - Fix copy-paste bugs in `mp.form_ac.port_current_lim_fcn/hess`.
-    *Thanks to NatsUIJM*
+    *Thanks to NatsUIJM.*
 
 #### 11/26/26
   - Fix bug in MP-Core AC power flow where the allocation of reactive
     power among multiple generators at a PV node did not satisfy the
     node's reactive power balance if all of the generators at the node
     had Qmin = Qmax.
-    *Thanks to NatsUIJM*
+    *Thanks to NatsUIJM.*
 
 #### 11/16/26
   - Fix bug in MP-Core AC power flow with `pf.enforce_q_lims` where a
@@ -31,7 +36,7 @@ since version 8.1
     checked against the non-converged solution and the final result
     could report success. It now stops and reports failure, like the
     legacy core.
-    *Thanks to NatsUIJM*
+    *Thanks to NatsUIJM.*
 
 #### 8/4/26
   - Add support for redirecting console output via `mp.logger` by replacing
@@ -3588,3 +3593,4 @@ First Public Release – *Jun 25, 1997*
 [40]: https://github.com/savyasachi/HiGHSMEX
 [41]: https://highs.dev
 [42]: https://github.com/MATPOWER/mp-opt-model/blob/master/docs/relnotes/MP-Opt-Model-Release-Notes-5.0.md
+[43]: https://github.com/MATPOWER/matpower/issues/292
