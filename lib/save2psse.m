@@ -120,13 +120,11 @@ fprintf(fd, '0 / END OF FIXED SHUNT DATA, BEGIN GENERATOR DATA\n');
 ig = find(~isload(mpc.gen));    %% gen indices (of real generators)
 ng = length(ig);
 wind = zeros(ng, 1);
-if isfield(mpc, 'gentype')
-    iw = find(cellfun(@(s)strcmp(s,'wind'), mpc.genfuel));
-    wind(iw) = 1;
-end
 if isfield(mpc, 'genfuel')
-    iw = find(cellfun(@(s)strcmp(s(1),'W'), mpc.gentype));
-    wind(iw) = 1;
+    wind(strcmp(mpc.genfuel(ig), 'wind')) = 1;
+end
+if isfield(mpc, 'gentype')
+    wind(strncmp(mpc.gentype(ig), 'W', 1)) = 1;
 end
 if ng
     %%             I,  ID,    PG,    QG,    QT,    QB,    VS,IREG,MBASE,ZR,ZX, RT, XT,GTAP,STAT,RMPCT,PT,PB,O1,F1,...,O4,F4,WMOD,WPF
