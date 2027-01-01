@@ -78,7 +78,7 @@ fprintf(fd, '%6d, ''%c%c%c%c%c%c%c%c%c%c%c%c'', %9.7g, %d, %4d, %4d, %d, %11.9g,
 fprintf(fd, '0 / END OF BUS DATA, BEGIN LOAD DATA\n');
 
 %% Load Data
-ild = find(mpc.bus(:, PD) ~= 0 | mpc.bus(:, PD) ~= 0);  %% bus indices of fixed loads
+ild = find(mpc.bus(:, PD) ~= 0 | mpc.bus(:, QD) ~= 0);  %% bus indices of fixed loads
 nld = length(ild);
 if nld
     %%             I, ID,STATUS,AREA,ZONE, PL,   QL,   IP,   IQ,   YP,   YQ,OWNER, SCALE, INTRPT
