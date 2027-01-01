@@ -13,7 +13,7 @@ if nargin < 1
     quiet = 0;
 end
 
-num_tests = 143;
+num_tests = 151;
 
 t_begin(num_tests, quiet);
 
@@ -128,6 +128,50 @@ else
     reps = { {'/ ..-...-.... ..:..:.. - MATPOWER ([^\n]*)', ...
               '/ 17-Jan-2019 15:30:41 - MATPOWER 7.0', 1} };
     t_file_match(tmpfname, [casefile '.raw'], 'save2psse: RAW file match', reps, 1);
+
+    %% define named indices into data matrices
+    [PQ, PV, REF, NONE, BUS_I, BUS_TYPE, PD, QD] = idx_bus;
+    [GEN_BUS, PG, QG, QMAX, QMIN, VG, MBASE, GEN_STATUS, PMAX, PMIN] = idx_gen;
+    mpc0 = loadcase('t_case9_save2psse');
+
+    t = 'save2psse : load with PD = 0, QD ~= 0 : ';
+    mpc1 = mpc0;
+    mpc1.bus(5, [PD QD]) = [0 50];
+    mpc = save_and_load(mpc1);
+    t_is(mpc.bus(:, [PD QD]), mpc1.bus(:, [PD QD]), 12, [t 'PD, QD']);
+
+    t = 'save2psse : dispatchable loads : ';
+    %% gen 1: lagging, gen 2: leading, gen 3: offline
+    dl = mpc0.gen([1; 1; 1], :);
+    dl(:, [GEN_BUS PG QG QMAX QMIN GEN_STATUS PMAX PMIN]) = [
+        5   -10 -3  0   -3  1   0   -10;
+        6   -20 4   4   0   1   0   -20;
+        8   0   0   0   -5  0   0   -30;
+    ];
+    mpc1 = mpc0;
+    mpc1.gen = [dl; mpc0.gen([1; 2; 2; 3], :)];
+    [mpc, rgen] = save_and_load(mpc1);
+    ePQ = mpc0.bus(:, [PD QD]);
+    ePQ(5, :) = ePQ(5, :) + [10 3];
+    ePQ(6, :) = ePQ(6, :) + [20 -4];
+    t_is(mpc.bus(:, [PD QD]), ePQ, 12, [t 'PD, QD']);
+    t_is(rgen(:, 1), [1; 2; 2; 3], 12, [t 'generator buses']);
+    t_is(rgen(:, 2), [1; 1; 2; 1], 12, [t 'generator IDs']);
+
+    t = 'save2psse : wind generators : ';
+    fuel = {'dl'; 'dl'; 'dl'; 'coal'; 'wind'; 'hydro'; 'wind'};
+    type = {'DL'; 'DL'; 'DL'; 'ST'; 'WT'; 'HY'; 'W3'};
+    [mpc, rgen] = save_and_load(mpc1);
+    t_is(rgen(:, 27), [0; 0; 0; 0], 12, [t 'neither genfuel nor gentype']);
+    mpc1.genfuel = fuel;
+    [mpc, rgen] = save_and_load(mpc1);
+    t_is(rgen(:, 27), [0; 1; 0; 1], 12, [t 'genfuel only']);
+    mpc1.gentype = type;
+    [mpc, rgen] = save_and_load(mpc1);
+    t_is(rgen(:, 27), [0; 1; 0; 1], 12, [t 'genfuel and gentype']);
+    mpc1 = rmfield(mpc1, 'genfuel');
+    [mpc, rgen] = save_and_load(mpc1);
+    t_is(rgen(:, 27), [0; 1; 0; 1], 12, [t 'gentype only']);
 end
 
 if have_feature('octave')
@@ -135,3 +179,17 @@ if have_feature('octave')
 end
 
 t_end;
+
+
+%%-----  save_and_load  -----
+function [mpc, gen] = save_and_load(mpc)
+%% save to RAW file and read back, optionally with the raw generator data
+fname = save2psse(sprintf('t_save2psse_%d', fix(1e9*rand)), mpc);
+if nargout > 1
+    [records, sections] = psse_read(fname, 0);
+    k = find(strcmp({sections.name}, 'GENERATOR'));
+    recs = records(sections(k).first:sections(k).last);
+    gen = cell2mat(cellfun(@(s)sscanf(s, '%g,')', recs(:), 'UniformOutput', 0));
+end
+mpc = psse2mpc(fname, 0);
+delete(fname);
