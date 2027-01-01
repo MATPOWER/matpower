@@ -8820,10 +8820,6 @@ Three live scripts illustrate the use of new features.
 \end{itemize}
 
 
-  - Add 11-bus example case from Kundur, Power System Stability and Control.
-    *Thanks to Mirko Todorovski.*
-
-
 \clearpage
 \subsection{Version 8.1.1 -- released ??? ??, 2026}
 \label{app:v811}
@@ -8858,7 +8854,8 @@ The \href{https://matpower.org/docs/MATPOWER-manual-8.1.1.pdf}{\matpower{} 8.1.1
 \subsubsection*{Other Improvements}
 \begin{itemize}
 \item Add to \code{mp\_table} the ability to delete rows with \code{T(*, :) = []} syntax, as with \matlab{} tables.
-\item \emph{Thanks to ...}
+\item Add pretty-printing of power for buslink elements.
+\emph{Thanks to Wilson González Vanegas.}
 \item Deprecated functions:
     \begin{itemize}
     \item 
@@ -8868,6 +8865,18 @@ The \href{https://matpower.org/docs/MATPOWER-manual-8.1.1.pdf}{\matpower{} 8.1.1
 % \pagebreak
 \subsubsection*{Bugs Fixed}
 \begin{itemize}
+\item Fix bug in MP-Core AC power flow with \code{pf.enforce\_q\_lims} where a power flow that failed to converge in an intermediate round did not stop the generator reactive limit loop. Q limit violations were then checked against the non-converged solution and the final result could report success. It now stops and reports failure, like the legacy core.
+\emph{Thanks to NatsUIJM -- PR \#291.}
+\item Fix bug in MP-Core AC power flow where the allocation of reactive power among multiple generators at a PV node did not satisfy the node's reactive power balance if all of the generators at the node had Qmin = Qmax.
+\emph{Thanks to NatsUIJM -- PR \#293.}
+\item - Fix copy-paste bugs in \code{mp.form\_ac.port\_current\_lim\_fcn/hess()}.
+\emph{Thanks to NatsUIJM -- PR \#294.}
+\item Fix bug \#292 with proper error message for slack bus with no active generator.
+\emph{Thanks to holterseba.}
+\item Fix MP-Core CPF P limit crash when choosing new ref node.
+\emph{Thanks to Yezheng Li -- PR \#297.}
+\item Fix units of PV bus generation in \code{radial\_pf()}.
+\emph{Thanks to Navjot Singh -- PR \#298.}
 \item 
 \end{itemize}
 
