@@ -669,10 +669,6 @@ classdef opt_model < handle
             %       - ``parse_soln`` (0) - flag that specifies whether or not
             %         to call the parse_soln() method and place the return values
             %         in ``mm.soln``.
-            %       - ``price_stage_warn_tol`` (1e-7) - tolerance on 
-            %         objective fcn value and primal variable relative match
-            %         required to avoid mismatch warning message if mixed
-            %         integer price computation stage is not skipped
             %       - ``skip_prices`` (0) - flag that specifies whether or not
             %         to skip the price computation stage for mixed integer
             %         problems, in which the problem is re-solved for only the

@@ -46,9 +46,6 @@ function [x, f, eflag, output, lambda] = miqps_ot(H, c, A, l, u, xmin, xmax, x0,
 %               skip the price computation stage, in which the problem
 %               is re-solved for only the continuous variables, with all
 %               others being constrained to their solved values
-%           price_stage_warn_tol (1e-7) - tolerance on the objective fcn
-%               value and primal variable relative match required to avoid
-%               mis-match warning message
 %           intlinprog_opt - options struct for INTLINPROG, values in verbose,
 %               mip_gap, and mip_gap_abs override these options
 %           linprog_opt - options struct for LINPROG, value in verbose
@@ -333,17 +330,18 @@ else
 end
 
 if mi && eflag == 1
-    output.mip_gap = output.relativegap;
+    if isfield(output, 'relativegap')
+        output.mip_gap = output.relativegap;
+    end
+    if isfield(output, 'absolutegap')
+        output.mip_gap_abs = output.absolutegap;
+        output.mip_dual_bound = f - output.mip_gap_abs;
+    end
 end
 if mi && eflag == 1 && (~isfield(opt, 'skip_prices') || ~opt.skip_prices)
     if length(intcon) < nx  %% still have some free variables
         if verbose
             mp_printf('--- Integer stage complete, starting price computation stage ---\n');
-        end
-        if isfield(opt, 'price_stage_warn_tol') && ~isempty(opt.price_stage_warn_tol)
-            tol = opt.price_stage_warn_tol;
-        else
-            tol = 1e-7;
         end
         k = intcon;
         x0 = x;
@@ -358,16 +356,14 @@ if mi && eflag == 1 && (~isfield(opt, 'skip_prices') || ~opt.skip_prices)
         if eflag ~= eflag_
             error('miqps_ot: EXITFLAG from price computation stage = %d', eflag_);
         end
-        if abs(f - f_)/max(abs(f), 1) > tol
-            mp_warning('miqps_ot: relative mismatch in objective function value from price computation stage = %g', abs(f - f_)/max(abs(f), 1));
-        end
-        xn = abs(x);
-        xn(xn<1) = 1;
-        [mx, k] = max(abs(x - x_) ./ xn);
-        if mx > tol
-            mp_warning('miqps_ot: max relative mismatch in x from price computation stage = %g (%g)', mx, x(k));
-        end
         output.price_stage = output_;
+        if f ~= f_ && isfield(output, 'mip_dual_bound')
+            %% update gap
+            output.mip_gap_abs = f_ - output.mip_dual_bound;
+            output.mip_gap = abs(output.mip_gap_abs / f_);
+        end
+        x = x_;
+        f = f_;
     %     output_
     %     output_.message
     end

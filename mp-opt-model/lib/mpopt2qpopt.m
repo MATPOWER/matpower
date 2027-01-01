@@ -56,7 +56,6 @@ else
     model = upper(model);
 end
 skip_prices = 0;
-price_stage_warn_tol = [];
 
 %% get ALG from mpopt, if necessary
 switch alg
@@ -65,7 +64,6 @@ switch alg
     case 'most'
         alg = upper(mpopt.most.solver);
         skip_prices             = mpopt.most.skip_prices;
-        price_stage_warn_tol    = mpopt.most.price_stage_warn_tol;
     otherwise
         alg = upper(alg);
 end
@@ -147,5 +145,4 @@ switch alg
 end
 if model(1) == 'M'
     qpopt.skip_prices           = skip_prices;
-    qpopt.price_stage_warn_tol  = price_stage_warn_tol;
 end

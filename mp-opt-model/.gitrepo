@@ -6,7 +6,7 @@
 [subrepo]
 	remote = git@github.com:MATPOWER/mp-opt-model
 	branch = master
-	commit = e6f81532c78490cec9a7a3c3861927e27de6b577
-	parent = bc1e50a5ad46fd63b7362c658a1bacb242a02d35
+	commit = d5a50e71c2f0e62827e4546aa7f6a2f3a85cd035
+	parent = 9d0422e6d8fcf460d3fd0f302f340f6ad1bfc6a0
 	method = merge
 	cmdver = 0.4.9

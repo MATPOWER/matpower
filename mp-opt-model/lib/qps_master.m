@@ -492,7 +492,9 @@ else    %% use cutting plain approach for lazy constraints
             out{ilazy}.nviolated = nviolated;
             if nviolated        %% update active, re-solve
                 if ~isempty(lazy_thresh)
-                    if ni == 0  %% no "inactive" vars, evaluate slack directly
+                    if eflag <= 0 || any(isnan(x))
+                        break;
+                    elseif ni == 0  %% no "inactive" vars, evaluate slack directly
                         sl = Aia_xa - l(~active_rows);
                         su = u(~active_rows) - Aia_xa;
                     else

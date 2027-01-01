@@ -45,9 +45,6 @@ function [x, f, eflag, output, lambda] = miqps_mosek(H, c, A, l, u, xmin, xmax, 
 %               skip the price computation stage, in which the problem
 %               is re-solved for only the continuous variables, with all
 %               others being constrained to their solved values
-%           price_stage_warn_tol (1e-7) - tolerance on the objective fcn
-%               value and primal variable relative match required to avoid
-%               mis-match warning message
 %           mosek_opt - options struct for MOSEK, values in verbose, mip_gap,
 %               and mip_gap_abs override these options
 %       PROBLEM : The inputs can alternatively be supplied in a single
@@ -501,11 +498,6 @@ if mi && eflag == 1 && (~isfield(p.opt, 'skip_prices') || ~p.opt.skip_prices)
         if verbose
             mp_printf('--- Integer stage complete, starting price computation stage ---\n');
         end
-        if isfield(p.opt, 'price_stage_warn_tol') && ~isempty(p.opt.price_stage_warn_tol)
-            tol = p.opt.price_stage_warn_tol;
-        else
-            tol = 1e-7;
-        end
         pp = p;
         pp.x0 = x;
         pp.x0(prob.ints.sub) = round(pp.x0(prob.ints.sub));
@@ -520,15 +512,8 @@ if mi && eflag == 1 && (~isfield(p.opt, 'skip_prices') || ~p.opt.skip_prices)
         if eflag ~= eflag_
             error('miqps_mosek: EXITFLAG from price computation stage = %d', eflag_);
         end
-        if abs(f - f_)/max(abs(f), 1) > tol
-            mp_warning('miqps_mosek: relative mismatch in objective function value from price computation stage = %g', abs(f - f_)/max(abs(f), 1));
-        end
-        xn = abs(x);
-        xn(xn<1) = 1;
-        [mx, k] = max(abs(x - x_) ./ xn);
-        if mx > tol
-            mp_warning('miqps_mosek: max relative mismatch in x from price computation stage = %g (%g)', mx, x(k));
-        end
         output.price_stage = output_;
+        x = x_;
+        f = f_;
     end
 end

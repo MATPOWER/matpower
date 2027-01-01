@@ -87,9 +87,6 @@ function [x, f, eflag, output, lambda] = miqps_master(H, c, A, l, u, xmin, xmax,
 %               skip the price computation stage, in which the problem
 %               is re-solved for only the continuous variables, with all
 %               others being constrained to their solved values
-%           price_stage_warn_tol (1e-7) - tolerance on the objective fcn
-%               value and primal variable relative match required to avoid
-%               mis-match warning message
 %           cplex_opt - options struct for CPLEX
 %           glpk_opt - options struct for GLPK
 %           grb_opt - options struct for GUROBI
@@ -586,7 +583,9 @@ if ~done
                 out{ilazy}.nviolated = nviolated;
                 if nviolated        %% update active, re-solve
                     if ~isempty(lazy_thresh)
-                        if ni == 0  %% no "inactive" vars, evaluate slack directly
+                        if eflag <= 0 || any(isnan(x))
+                            break;
+                        elseif ni == 0  %% no "inactive" vars, evaluate slack directly
                             sl = Aia_xa - l(~active_rows);
                             su = u(~active_rows) - Aia_xa;
                         else

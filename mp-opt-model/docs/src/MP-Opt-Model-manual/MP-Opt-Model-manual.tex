@@ -865,7 +865,9 @@ $\le 0$ & solver-specific failure code \\
 & \begin{tabular}{r @{ -- } l}
 \code{active\_constraints} & logical vector indicating active constraints\tnote{\dag} \\
 \code{alg} & algorithm code of solver used \\
+\code{mip\_dual\_bound} & MIP dual bound at the solution, if provided by the solver \\
 \code{mip\_gap} & relative MIP gap at the solution, if provided by the solver \\
+\code{mip\_gap\_abs} & absolute MIP gap at the solution, if gap or dual bound provided by the solver \\
 \emph{(others)} & solver-specific fields \\
 \end{tabular}	\\
 \code{lambda}	& struct containing the Langrange and Kuhn-Tucker multipliers on the constraints, with fields:	\\
@@ -920,7 +922,6 @@ name & default & description \\
 \code{mip\_gap\_abs}	& \code{[]}	& absolute MIP gap tolerance, defaults to solver default/options \\
 \code{relax\_integer}	& 0	& relax integer constraints, if true \\
 \code{skip\_prices}	& 0	& flag that specifies whether or not to skip the price computation stage, in which the problem is re-solved for only the continuous variables, with all others being constrained to their solved values \\
-\code{price\_stage\_warn\_tol}	& \emph{$10^{-7}$}	& tolerance on the objective function value and primal variable relative mismatch required to avoid mismatch warning message \\
 \code{cplex\_opt}	& \emph{empty}	& options struct for \cplex{}\tnote{*} \\
 \code{glpk\_opt}	& \emph{empty}	& options struct for \glpk{}\tnote{*} \\
 \code{grb\_opt}	& \emph{empty}	& options struct for \gurobi{}\tnote{*} \\
@@ -1267,7 +1268,6 @@ name & default & description \\
 \code{mip\_gap\_abs}	& \code{[]}	& absolute MIP gap tolerance, defaults to solver default/options \\
 \code{relax\_integer}	& 0	& relax integer constraints, if true \\
 \code{skip\_prices}	& 0	& flag that specifies whether or not to skip the price computation stage, in which the problem is re-solved for only the continuous variables, with all others being constrained to their solved values \\
-\code{price\_stage\_warn\_tol}	& \emph{$10^{-7}$}	& tolerance on the objective function value and primal variable relative mismatch required to avoid mismatch warning message \\
 \code{cplex\_opt}	& \emph{empty}	& options struct for \cplex{}\tnote{*} \\
 \code{glpk\_opt}	& \emph{empty}	& options struct for \glpk{}\tnote{*} \\
 \code{grb\_opt}	& \emph{empty}	& options struct for \gurobi{}\tnote{*} \\
@@ -6984,7 +6984,7 @@ The \href{https://matpower.org/docs/MP-Opt-Model-manual-5.1.pdf}{\mpom{} 5.1 Use
 \item New \code{fix\_integer} option for \code{miqps\_master()}, \code{miqcqps\_master()} and \code{mp.opt\_model.solve()}. Set to true to fix any integer variables to their initial values, as specified in \code{x0} or \code{opt.x0}.
 \item Add \code{relax\_integer} option to \code{miqps\_master()} and \code{miqcqps\_master()} and move the implementation from \code{mp.opt\_model.solve()}.
 \item Add \code{mip\_gap} and \code{mip\_gap\_abs} options to the \code{miqps\_<solver>()} functions, including \code{miqps\_master()} to provide a unified interface for setting the MIP gap tolerance parameters for the various solvers.
-\item Add \code{mip\_gap} field to \code{output} return value for \code{miqps\_gurobi()} and \code{miqps\_ot()} (\code{miqps\_highs()} already includes it) to provide a common method to access the relative MIP gap for the solution of \code{miqps\_master()} for solvers that provide it.
+\item Add \code{mip\_dual\_bound}, \code{mip\_gap}, and \code{mip\_gap\_abs} fields to \code{output} return value for \code{miqps\_gurobi()}, \code{miqps\_highs()}\footnote{\code{miqps\_highs()} already includes \code{mip\_dual\_bound} and \code{mip\_gap}.}, and \code{miqps\_ot()} to provide a common method to access the dual bound, relative MIP gap, and absolute MIP gap, respectively, for the solution of \code{miqps\_master()} for solvers that provide it.
 \item Add \code{lazy} option for \code{miqps\_master()} and \code{qps\_master()} to enable basic handling of lazy constraints, where the problem is solved iteratively beginning without lazy constraints, adding at each iteration only those that are violated or within a threshold, until all constraints are satisfied.
 \item Add \code{lazy\_thresh} option for \code{miqps\_master()} and \code{qps\_master()} to control the threshold for including lazy constraints and \code{lazy\_violation\_cost} option for controlling the penalty for violating a lazy constraint when evaluating violations and thresholds.
 \item Add \code{lazy\_it\_lim}, \code{lazy\_mode}, and \code{lazy\_thresh\_multiplier} options for \code{miqps\_master()} and \code{qps\_master()} to control mechanisms for limiting the number of lazy constraint iterations.
@@ -7015,7 +7015,7 @@ The \href{https://matpower.org/docs/MP-Opt-Model-manual-5.1.pdf}{\mpom{} 5.1 Use
 
 \subsubsection*{Other Changes}
 \begin{itemize}
-\item
+\item When calling \code{miqps\_master()}, or a solver-specific equivalent, with the pricing stage enabled \emph{(default)}, the solution (\code{x} and \code{f}) returned is now the one from pricing stage, since it is consistent with the prices in \code{lambda} and may be superior to the solution from the integer stage.
 
 \end{itemize}
 

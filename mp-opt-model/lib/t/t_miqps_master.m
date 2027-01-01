@@ -45,7 +45,6 @@ for j = 1:2
         t_skip(n, sprintf('%s not installed', names{k}));
     else
         opt = struct('verbose', 0, 'alg', algs{k});
-        opt.price_stage_warn_tol = 0.01;
         mpopt = struct( ...
             'verbose', 0, ...
             'opf', struct( ...
@@ -141,8 +140,13 @@ for j = 1:2
             t_is(f, -249, 11, [t 'f']);
             t_ok(isempty(lam.mu_l), [t 'lam.mu_l']);
             t_ok(isempty(lam.mu_u), [t 'lam.mu_u']);
-            t_is(lam.lower, zeros(size(x)), 13, [t 'lam.lower']);
-            t_is(lam.upper, zeros(size(x)), 13, [t 'lam.upper']);
+            if strcmp(out.alg, 'GUROBI') && have_feature('gurobi', 'vnum') >= 14
+                expected = NaN(size(x));
+            else
+                expected = zeros(size(x));
+            end
+            t_is(lam.lower, expected, 13, [t 'lam.lower']);
+            t_is(lam.upper, expected, 13, [t 'lam.upper']);
 
             t = sprintf('%s - constrained 2-d QP : ', name);
             %% example from 'doc quadprog'
@@ -241,6 +245,7 @@ for j = 1:2
         t_is(s, 1, 12, [t 'success']);
         t_ok(norm(x - [1; 0; 3; 0; 0; 2], Inf) < 1e-12 || ...
              norm(x - [0; 0; 3; 1; 0; 2], Inf) < 1e-12 || ...
+             norm(x - [0; 1; 3; 0; 1; 1], Inf) < 1e-12 || ...
              norm(x - [0; 2; 3; 0; 0; 1], Inf) < 1e-12 || ...
              norm(x - [0; 0; 3; 0; 2; 1], Inf) < 1e-12, [t 'x']);
         t_is(f, 16, 12, [t 'f']);

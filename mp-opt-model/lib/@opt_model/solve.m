@@ -88,10 +88,6 @@ function [x, f, eflag, output, lambda] = solve(om, opt)
 %           relax_integer (0) - relax integer constraints, if true
 %           parse_soln (0) - flag that specifies whether or not to call
 %               the PARSE_SOLN method and place the return values in OM.soln.
-%           price_stage_warn_tol (1e-7) - tolerance on the objective fcn
-%               value and primal variable relative match required to avoid
-%               mis-match warning message if mixed integer price computation
-%               stage is not skipped
 %           skip_prices (0) - flag that specifies whether or not to skip the
 %               price computation stage for mixed integer problems, in which
 %               the problem is re-solved for only the continuous variables,
