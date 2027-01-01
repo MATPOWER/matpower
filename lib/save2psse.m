@@ -131,7 +131,7 @@ if ng
     GenIDs = ones(ng, 1);
     counts = zeros(nb, 1);
     for i = 1:ng
-        b = e2i(mpc.gen(i, GEN_BUS));
+        b = e2i(mpc.gen(ig(i), GEN_BUS));
         counts(b) = counts(b) + 1;
         GenIDs(i) = counts(b);
     end
