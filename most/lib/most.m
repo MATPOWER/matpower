@@ -52,9 +52,6 @@ function mdo = most(mdi, mpopt)
 %         details
 %       - ``most.skip_prices`` *(0)* - skip price computation stage for mixed
 %         integer problems, see miqps_master for details
-%       - ``most.price_stage_warn_tol`` *(1e-7)* - tolerance on the objective
-%         function value and primal variable relative match required to avoid
-%         mis-match warning message, see miqps_master for details
 %
 % Outputs:
 %   mdo (struct) : MOST data structure, output (see |MOSTman| for details)

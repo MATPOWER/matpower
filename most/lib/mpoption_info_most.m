@@ -50,7 +50,7 @@ if have_feature('most')
                     'alpha',                        0, ...          %% was md.alpha
                     'solver',                       'DEFAULT', ...  %% was md.QP.opt.alg
                     'skip_prices',                  0, ...          %% was md.QP.opt.skip_prices
-                    'price_stage_warn_tol',         1e-7 ...
+                    'price_stage_warn_tol',         Inf ...         %% no longer used
                 ) ...
             );
         case 'E'            %% exceptions used by nested_struct_copy() for applying

@@ -1611,7 +1611,6 @@ name & default & description \\
 \midrule
 \code{most.solver}	& \codeq{DEFAULT}	& solver option passed to \code{@opt\_model.solve()} in \code{opt.alg} , see \code{opt\_model.solve()} for details	\\
 \code{most.skip\_prices}	& 0	& skip price computation stage for mixed integer problems, see \code{miqps\_master} for details	\\
-\code{most.price\_stage\_warn\_tol}	& $10^{-7}$	& tolerance on the objective function value and primal variable relative match required to avoid mis-match warning message, see \code{miqps\_master} for details	\\
 \code{most.build\_model}	&  1	& toggle building of MIQP model \\
 && \begin{tabular}{r @{ -- } p{0.5\textwidth}}
 0 & do \emph{not} build MIQP, assume it has already been built \\
@@ -3515,6 +3514,7 @@ The \href{https://matpower.org/docs/MOST-manual-1.3.2.pdf}{\most{} 1.3.2 User's 
 \begin{itemize}
 \item Allow absolute paths for file inputs to \codeq{loadgenericdata()} and the functions that call it, e.g. \codeq{addstorage()}, \codeq{addwind()}, \codeq{getprofiles()}, \codeq{loadmd()}, \codeq{loadstoragedata()}, \codeq{loadxgendata()}.
 \item Support for redirecting console output via \code{mp.logger} by replacing \code{fprintf()} and \code{warning()} everywhere with \code{mp\_printf()} and \code{mp\_warning()}, respectively. Requires \mptestlink{} 8.2 or later.
+\item Remove use of \code{price\_stage\_warn\_tol} option. These warnings have been removed completely from \code{miqps\_master()}, making this option obsolete.
 \end{itemize}
 
 \subsubsection*{Bugs Fixed}

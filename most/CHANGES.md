@@ -5,6 +5,10 @@ Change history for MOST
 since 1.3.1
 -----------
 
+#### 12/21/26
+  - Remove use of `price_stage_warn_tol` option. These warnings have been
+    removed completely from `miqps_master()`, making this option obsolete.
+
 #### 8/4/26
   - Add support for redirecting console output via `mp.logger` by replacing
     `fprintf()` and `warning()` everywhere with `mp_printf()` and

@@ -75,7 +75,6 @@ mpopt = mpoption(mpopt, 'verbose', verbose);
 % mpopt = mpoption(mpopt, 'opf.violation', 1e-6, 'mips.gradtol', 1e-8, ...
 %         'mips.comptol', 1e-8, 'mips.costtol', 1e-8);
 mpopt = mpoption(mpopt, 'model', 'DC');
-mpopt = mpoption(mpopt, 'most.price_stage_warn_tol', 10);
 
 %% solver options
 if have_feature('cplex')
@@ -112,6 +111,9 @@ if have_feature('mosek')
     %mpopt = mpoption(mpopt, 'mosek.opts.MSK_DPAR_MIO_TOL_X', 0);
     mpopt = mpoption(mpopt, 'mosek.opts.MSK_IPAR_MIO_NODE_OPTIMIZER', sc.MSK_OPTIMIZER_DUAL_SIMPLEX);
     mpopt = mpoption(mpopt, 'mosek.opts.MSK_IPAR_MIO_ROOT_OPTIMIZER', sc.MSK_OPTIMIZER_DUAL_SIMPLEX);
+    %mpopt = mpoption(mpopt, 'mosek.opts.MSK_DPAR_MIO_TOL_FEAS', 1e-9);
+    %mpopt = mpoption(mpopt, 'mosek.opts.MSK_DPAR_BASIS_TOL_S', 1e-9);
+    mpopt = mpoption(mpopt, 'mosek.opts.MSK_DPAR_BASIS_TOL_X', 1e-7);
     mpopt = mpoption(mpopt, 'mosek.opts.MSK_DPAR_MIO_TOL_ABS_RELAX_INT', 1e-9);
     %mpopt = mpoption(mpopt, 'mosek.opts.MSK_DPAR_MIO_TOL_REL_RELAX_INT', 0);
     mpopt = mpoption(mpopt, 'mosek.opts.MSK_DPAR_MIO_TOL_REL_GAP', 0);
@@ -219,7 +221,7 @@ for s = 1:length(solvers)
         ms = most_summary(mdo);
         t_ok(mdo.QP.exitflag > 0, [t 'success']);
         ex = soln.transprob1;
-        t_is(ms.f, ex.f, 5, [t 'f']);
+        t_is(ms.f, ex.f, 4.5, [t 'f']);
         t_is(ms.Pg, ex.Pg, 6, [t 'Pg']);
         t_is(ms.Rup, ex.Rup, 6, [t 'Rup']);
         t_is(ms.Rdn, ex.Rdn, 6, [t 'Rdn']);

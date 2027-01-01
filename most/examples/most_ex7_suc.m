@@ -19,7 +19,6 @@ mpopt = mpoption(mpopt, 'most.solver', 'DEFAULT');
 if ~verbose
     mpopt = mpoption(mpopt, 'out.all', 0);
 end
-mpopt = mpoption(mpopt, 'most.price_stage_warn_tol', 10);
 
 %% solver options
 if have_feature('cplex')

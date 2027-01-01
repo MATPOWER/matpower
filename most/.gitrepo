@@ -6,7 +6,7 @@
 [subrepo]
 	remote = git@github.com:MATPOWER/most
 	branch = master
-	commit = afd356bdfea2560d25a1042f4f22150289be285b
-	parent = 098ddfc10e0ceca3b072503f62b59b8ad0665d38
+	commit = 052b4b339155d35e65dfbdcfbd3503e1a1145bc9
+	parent = 65b6fef8d281dabc369d3e953b7b1a4796ccb447
 	method = merge
 	cmdver = 0.4.9
