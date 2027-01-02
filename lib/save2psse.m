@@ -78,7 +78,7 @@ fprintf(fd, '%6d, ''%c%c%c%c%c%c%c%c%c%c%c%c'', %9.7g, %d, %4d, %4d, %d, %11.9g,
 fprintf(fd, '0 / END OF BUS DATA, BEGIN LOAD DATA\n');
 
 %% Load Data
-ild = find(mpc.bus(:, PD) ~= 0 | mpc.bus(:, PD) ~= 0);  %% bus indices of fixed loads
+ild = find(mpc.bus(:, PD) ~= 0 | mpc.bus(:, QD) ~= 0);  %% bus indices of fixed loads
 nld = length(ild);
 if nld
     %%             I, ID,STATUS,AREA,ZONE, PL,   QL,   IP,   IQ,   YP,   YQ,OWNER, SCALE, INTRPT
@@ -92,10 +92,14 @@ idl = find(isload(mpc.gen));        %% gen indices of dispatchable loads
 ndl = length(idl);
 ib = e2i(mpc.gen(idl, GEN_BUS));    %% bus indices corresponding to dispatchable loads
 if ndl
+    Qdl = mpc.gen(idl, QMIN);       %% reactive power at PMIN is QMIN, or ...
+    k = find(Qdl == 0);
+    Qdl(k) = mpc.gen(idl(k), QMAX); %% ... QMAX if QMIN is zero
     %%             I, ID,STATUS,AREA,ZONE, PL,   QL,   IP,   IQ,   YP,   YQ,OWNER, SCALE, INTRPT
     fprintf(fd, '%6d, %2d, %d, %4d, %4d, %9.7g, %9.7g, %.9g, %.9g, %.9g, %.9g, %d, %d, %d\n', ...
-        [ mpc.bus(ib, BUS_I) ones(ndl, 2) mpc.bus(ib, [BUS_AREA ZONE]) ...
-          -mpc.gen(idl, [PMIN QMIN]) ...
+        [ mpc.bus(ib, BUS_I) ones(ndl, 1) ...
+          (mpc.gen(idl, GEN_STATUS) > 0) mpc.bus(ib, [BUS_AREA ZONE]) ...
+          -[mpc.gen(idl, PMIN) Qdl] ...
           zeros(ndl, 4) ones(ndl, 3) ...
         ]');
 end
@@ -116,20 +120,18 @@ fprintf(fd, '0 / END OF FIXED SHUNT DATA, BEGIN GENERATOR DATA\n');
 ig = find(~isload(mpc.gen));    %% gen indices (of real generators)
 ng = length(ig);
 wind = zeros(ng, 1);
-if isfield(mpc, 'gentype')
-    iw = find(cellfun(@(s)strcmp(s,'wind'), mpc.genfuel));
-    wind(iw) = 1;
-end
 if isfield(mpc, 'genfuel')
-    iw = find(cellfun(@(s)strcmp(s(1),'W'), mpc.gentype));
-    wind(iw) = 1;
+    wind(strcmp(mpc.genfuel(ig), 'wind')) = 1;
+end
+if isfield(mpc, 'gentype')
+    wind(strncmp(mpc.gentype(ig), 'W', 1)) = 1;
 end
 if ng
     %%             I,  ID,    PG,    QG,    QT,    QB,    VS,IREG,MBASE,ZR,ZX, RT, XT,GTAP,STAT,RMPCT,PT,PB,O1,F1,...,O4,F4,WMOD,WPF
     GenIDs = ones(ng, 1);
     counts = zeros(nb, 1);
     for i = 1:ng
-        b = e2i(mpc.gen(i, GEN_BUS));
+        b = e2i(mpc.gen(ig(i), GEN_BUS));
         counts(b) = counts(b) + 1;
         GenIDs(i) = counts(b);
     end
